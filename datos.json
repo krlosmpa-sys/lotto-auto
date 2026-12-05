@@ -1,1 +1,12 @@
-{"historial":["31","9"],"pizarraHoy":[{"hora":"07:00 PM","num":"9"}]}
+{
+  "historial": [
+    "31",
+    "9"
+  ],
+  "pizarraHoy": [
+    {
+      "hora": "07:00 PM",
+      "num": "9"
+    }
+  ]
+}
