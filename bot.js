@@ -1,1 +1,25 @@
-{"historial":["9","23","27","7","15","6","18","26","21","5","22","0","24","9","2","27","1","14","32","12","36","15","5","26","32","20","30","14","35","27","33","00","25","21","24","19","26","0","11","19","17","17","9","8","10","3","9","31","24","1","15","29","10","6","14","11","23","17","24","9"],"pizarraHoy":[{"hora":"08:00 AM","num":"24"},{"hora":"09:00 AM","num":"1"},{"hora":"10:00 AM","num":"15"},{"hora":"11:00 AM","num":"29"},{"hora":"12:00 PM","num":"10"},{"hora":"01:00 PM","num":"6"},{"hora":"02:00 PM","num":"14"},{"hora":"03:00 PM","num":"11"},{"hora":"04:00 PM","num":"23"},{"hora":"05:00 PM","num":"17"},{"hora":"06:00 PM","num":"24"},{"hora":"07:00 PM","num":"9"}]}
+const fs = require('fs');
+const URL_LDH = ["https://", "https://loteriadehoy.com", "animalito/", "lottoactivo/", "resultados/"].join("");
+const mapa = {"delfin":"0","ballena":"00","carnero":"1","toro":"2","ciempies":"3","alacran":"4","leon":"5","rana":"6","perico":"7","raton":"8","aguila":"9","tigre":"10","gato":"11","caballo":"12","mono":"13","paloma":"14","zorro":"15","oso":"16","pavo":"17","burro":"18","chivo":"19","cochino":"20","gallo":"21","camello":"22","cebra":"23","iguana":"24","gallina":"25","vaca":"26","perro":"27","zamuro":"28","elefante":"29","caiman":"30","lapa":"31","ardilla":"32","pescado":"33","venado":"34","jirafa":"35","culebra":"36"};
+
+async function correr() {
+  let db = { historial: ["31", "9"], pizarraHoy: [{ hora: "07:00 PM", num: "9" }] };
+  try { db = JSON.parse(fs.readFileSync('datos.json', 'utf8')); } catch (e) {}
+
+  try {
+    const res = await fetch(URL_LDH, { headers: { "User-Agent": "Mozilla/5.0" } });
+    const texto = (await res.text()).replace(/<[^>]+>/g, ' ').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const regex = /\b(00|[0-9]|[1-2][0-9]|3[0-6])\s+(delfin|ballena|carnero|toro|ciempies|alacran|leon|rana|perico|raton|aguila|tigre|gato|caballo|mono|paloma|zorro|oso|pavo|burro|chivo|cochino|gallo|camello|cebra|iguana|gallina|vaca|perro|zamuro|elefante|caiman|lapa|ardilla|pescado|venado|jirafa|culebra)\b/g;
+    const enc = [...texto.matchAll(regex)];
+
+    if (enc.length > 0) {
+      const hoy = enc.slice(0, 12).map(m => mapa[m[2]]).reverse();
+      const horas = ["08:00 AM","09:00 AM","10:00 AM","11:00 AM","12:00 PM","01:00 PM","02:00 PM","03:00 PM","04:00 PM","05:00 PM","06:00 PM","07:00 PM"];
+      db.pizarraHoy = hoy.map((num, i) => ({ hora: horas[i] || "07:00 PM", num: num }));
+      const ult = hoy[hoy.length - 1];
+      if (ult && ult !== db.historial[db.historial.length - 1]) db.historial.push(ult);
+    }
+  } catch (e) {}
+  fs.writeFileSync('datos.json', JSON.stringify(db, null, 2));
+}
+correr();
