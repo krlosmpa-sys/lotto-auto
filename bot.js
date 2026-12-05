@@ -13,12 +13,10 @@ async function correr() {
       const hoy12 = matches.slice(0, 12).map(n => mapa[n]).reverse();
       const horas = ["08:00 AM","09:00 AM","10:00 AM","11:00 AM","12:00 PM","01:00 PM","02:00 PM","03:00 PM","04:00 PM","05:00 PM","06:00 PM","07:00 PM"];
       db.pizarraHoy = hoy12.map((num, i) => ({ hora: horas[i], num: num }));
-      db.historial = matches.slice(0, 100).map(n => mapa[n]).reverse();
-      console.log("Cargados 100 sorteos reales y los 12 de hoy:", hoy12.join(", "));
+      db.historial = matches.slice(0, 120).map(n => mapa[n]).reverse();
+      db.ultimaAct = Date.now();
     }
-  } catch (e) {
-    console.log("Error leyendo tabla:", e.message);
-  }
+  } catch (e) {}
   fs.writeFileSync('datos.json', JSON.stringify(db, null, 2));
 }
 correr();
